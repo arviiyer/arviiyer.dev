@@ -1,0 +1,88 @@
+---
+// Lets a reader enlarge a figure in a writeup. Each figure becomes a button;
+// pressing it opens a larger copy in a dialog (Esc or a click outside closes it).
+---
+
+<dialog class="lightbox" data-lightbox aria-label="Enlarged figure">
+  <button type="button" class="close" data-lightbox-close>Close</button>
+  <div data-lightbox-stage></div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const stage = dialog?.querySelector<HTMLElement>('[data-lightbox-stage]');
+
+  if (dialog && stage) {
+    for (const figure of document.querySelectorAll<HTMLElement>('.prose figure')) {
+      const visual = figure.querySelector('svg, img');
+      if (!visual) continue;
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'enlarge';
+      button.title = 'Enlarge';
+      button.setAttribute('aria-label', 'Enlarge this figure');
+      visual.replaceWith(button);
+      button.append(visual);
+
+      button.addEventListener('click', () => {
+        // Diagrams keep their styling through the same class as in the writeup.
+        stage.className = figure.classList.contains('diagram') ? 'diagram' : 'shot';
+        stage.replaceChildren(visual.cloneNode(true));
+        dialog.showModal();
+      });
+    }
+
+    dialog.querySelector('[data-lightbox-close]')?.addEventListener('click', () => dialog.close());
+    // A click on the backdrop lands on the dialog element itself.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => stage.replaceChildren());
+  }
+</script>
+
+<style is:global>
+  .enlarge {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .lightbox {
+    width: min(96vw, 84rem);
+    max-width: none;
+    max-height: 94vh;
+    padding: 1rem;
+    overflow: auto;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .lightbox::backdrop {
+    background: rgb(0 0 0 / 0.72);
+  }
+
+  .lightbox .close {
+    display: block;
+    margin: 0 0 0.75rem auto;
+    padding: 0.3rem 0.7rem;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .lightbox img {
+    display: block;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+</style>

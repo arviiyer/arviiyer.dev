@@ -1,0 +1,5 @@
+# Found a security problem with this site? Thank you for telling me.
+Contact: https://github.com/arviiyer/arviiyer.dev/security/advisories/new
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://arviiyer.dev/.well-known/security.txt

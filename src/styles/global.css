@@ -1,0 +1,406 @@
+/* Fonts are served from this site, never from a third party. See src/assets/fonts/. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('../assets/fonts/atkinson-next.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('../assets/fonts/atkinson-next-italic.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Mono';
+  src: url('../assets/fonts/atkinson-mono.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Arrows and a few symbols that Atkinson Hyperlegible does not contain. Without this
+   file an arrow would be drawn in whatever font the visitor has. */
+@font-face {
+  font-family: 'Site Symbols';
+  src: url('../assets/fonts/symbols.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2190-2199, U+21B5, U+2318, U+2713, U+2717;
+}
+
+/* Design tokens. Each color is light-dark(light value, dark value).
+   The page follows the system setting unless the theme toggle has set
+   data-theme="light" or data-theme="dark" on <html>. */
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#faf9f6, #0e1014);
+  --surface: light-dark(#ffffff, #15181e);
+  --ink: light-dark(#17191e, #e9e7e2);
+  --muted: light-dark(#5a606c, #9ba1ac);
+  --line: light-dark(#e3e0d8, #262a33);
+  --accent: light-dark(#a84d06, #f0a63a);
+  --accent-strong: light-dark(#7f3a04, #f7c676);
+  --accent-soft: light-dark(#fbeedb, #2a2010);
+  --ok: light-dark(#1f7a4d, #58c48d);
+  --ok-soft: light-dark(#e3f3ea, #12261b);
+  --bad: light-dark(#b42318, #f38b82);
+  --bad-soft: light-dark(#fdeceb, #2b1513);
+
+  --font-sans: 'Atkinson Hyperlegible Next', 'Site Symbols', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', 'Site Symbols', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --width: 70rem;
+  --prose: 44rem;
+  --radius: 6px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+/* Browsers give form controls and code their own fonts. Keep them on the site's. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--width);
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.section {
+  padding-block: 3rem;
+}
+
+.section + .section {
+  border-top: 1px solid var(--line);
+}
+
+/* Small monospace label, used for topics, dates and section markers. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.label a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.label a:hover {
+  color: var(--accent);
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.section-head h2 {
+  font-size: 1.375rem;
+}
+
+.section-head a {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.45rem;
+  border-radius: 3px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.page-head {
+  padding-block: 3rem 2rem;
+}
+
+.page-head h1 {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  margin-block: 0.5rem 0.75rem;
+}
+
+.page-head p:not(.label) {
+  max-width: var(--prose);
+  color: var(--muted);
+  font-size: 1.125rem;
+}
+
+.empty {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 2rem 1.5rem;
+  color: var(--muted);
+}
+
+/* Long-form text: writeups and the About page. */
+.prose {
+  max-width: var(--prose);
+}
+
+.prose > * + * {
+  margin-top: 1.25rem;
+}
+
+.prose h2 {
+  font-size: 1.5rem;
+  margin-top: 2.75rem;
+  padding-top: 0.25rem;
+}
+
+.prose h3 {
+  font-size: 1.1875rem;
+  margin-top: 2rem;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4rem;
+  margin-block: 1.25rem 0;
+}
+
+.prose li + li {
+  margin-top: 0.4rem;
+}
+
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: 1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.prose th,
+.prose td {
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.prose th {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin-block: 2.5rem;
+}
+
+.prose .expressive-code {
+  margin-top: 1.25rem;
+}
+
+/* Figures: diagrams and screenshots in writeups. */
+.prose figure {
+  margin-inline: 0;
+}
+
+.prose figure p {
+  margin: 0;
+}
+
+.prose figure.shot img {
+  display: block;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.prose figcaption {
+  margin-top: 0.6rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* Diagrams are inline SVG, so they use the site's fonts and follow the theme.
+   A diagram file styles its shapes with these classes. See the README. */
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-sans);
+}
+
+.diagram .d-panel {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.diagram .d-box {
+  fill: var(--bg);
+  stroke: var(--line);
+}
+
+.diagram .d-box-accent {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+
+.diagram .d-box-ok {
+  fill: var(--ok-soft);
+  stroke: var(--ok);
+}
+
+.diagram .d-box-bad {
+  fill: var(--bad-soft);
+  stroke: var(--bad);
+}
+
+.diagram .d-line {
+  fill: none;
+  stroke: var(--muted);
+}
+
+.diagram .d-head {
+  fill: var(--muted);
+}
+
+.diagram .d-rule {
+  stroke: var(--line);
+}
+
+.diagram .d-text {
+  fill: var(--ink);
+}
+
+.diagram .d-sub,
+.diagram .d-label {
+  fill: var(--muted);
+}
+
+.diagram .d-mono,
+.diagram .d-label {
+  font-family: var(--font-mono);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

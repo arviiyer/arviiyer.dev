@@ -1,0 +1,175 @@
+---
+import Base from '../layouts/Base.astro';
+import WriteupRow from '../components/WriteupRow.astro';
+import Filters from '../components/Filters.astro';
+import ToolCard from '../components/ToolCard.astro';
+import { getWriteups } from '../lib/writeups';
+import { getTools } from '../lib/lab';
+
+const writeups = await getWriteups();
+const tools = await getTools();
+
+const lead = writeups.find((a) => a.data.featured) ?? writeups[0];
+const rest = writeups.filter((a) => a !== lead).slice(0, 5);
+const labPreview = tools.slice(0, 6);
+---
+
+<Base>
+  <section class="hero">
+    <div class="wrap">
+      <p class="label">Security · Cloud · Homelab</p>
+      <!-- Same words as SITE.tagline, with "self-hosting" kept on one line. -->
+      <h1>Detection, cloud security and <span class="nb">self-hosting</span>, tested in a working lab</h1>
+      <p class="pitch">
+        Guides, detection writeups and technical analysis, with complete commands and
+        configuration. Everything is built and tested in a working homelab before it is
+        published, so the result can be reproduced.
+      </p>
+      <div class="actions">
+        <a class="button primary" href="/writeups/">Browse the writeups</a>
+        <a class="button" href="/lab/">See the lab</a>
+      </div>
+      <p class="status">
+        <span class="dot" aria-hidden="true"></span>
+        {writeups.length} writeup{writeups.length === 1 ? '' : 's'}
+        <span aria-hidden="true">·</span>
+        {tools.length} tools in the lab
+        <span aria-hidden="true">·</span>
+        <a href="/rss.xml">RSS feed</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Latest</h2>
+        <a href="/writeups/">All writeups →</a>
+      </div>
+      {
+        lead ? (
+          <div>
+            <WriteupRow writeup={lead} lead />
+            {rest.map((writeup) => <WriteupRow writeup={writeup} />)}
+          </div>
+        ) : (
+          <p class="empty">The first writeup is on its way.</p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Browse by type or topic</h2>
+      </div>
+      <Filters writeups={writeups} active="none" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>From the lab</h2>
+        <a href="/lab/">All {tools.length} tools →</a>
+      </div>
+      <div class="grid">
+        {labPreview.map((tool) => <ToolCard {...tool.data} />)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: 4.5rem 3.5rem;
+  }
+
+  h1 {
+    max-width: 52rem;
+    font-size: clamp(2.125rem, 5.5vw, 3.375rem);
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    text-wrap: balance;
+    margin-block: 0.75rem 1.25rem;
+  }
+
+  .nb {
+    white-space: nowrap;
+  }
+
+  .pitch {
+    max-width: 42rem;
+    font-size: 1.1875rem;
+    color: var(--muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .button {
+    display: inline-block;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+
+  .button:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .primary {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+
+  .primary:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 2.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .status a {
+    color: inherit;
+  }
+
+  .status a:hover {
+    color: var(--accent);
+  }
+
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 0.9rem;
+  }
+</style>

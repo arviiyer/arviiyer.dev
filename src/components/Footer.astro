@@ -1,0 +1,81 @@
+---
+import { NAV, SITE, TOPICS } from '../consts';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap cols">
+    <div>
+      <p class="label">Topics</p>
+      <ul>
+        {TOPICS.map((t) => <li><a href={`/topics/${t.slug}/`}>{t.label}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <p class="label">Pages</p>
+      <ul>
+        {NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        <li><a href="/rss.xml">RSS feed</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="label">Elsewhere</p>
+      <ul>
+        <li><a href={SITE.github} rel="me noopener">GitHub</a></li>
+        {SITE.linkedin && <li><a href={SITE.linkedin} rel="me noopener">LinkedIn</a></li>}
+        <li><a href={SITE.repo} rel="noopener">This site's source</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap fine">
+    <p>© {year} {SITE.author}. Views are the author's own.</p>
+    <p>No cookies, no trackers.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--line);
+    margin-top: 4rem;
+    padding-block: 2.5rem 2rem;
+    font-size: 0.9375rem;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 2rem;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0.6rem 0 0;
+    padding: 0;
+  }
+
+  li + li {
+    margin-top: 0.3rem;
+  }
+
+  a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--accent);
+  }
+
+  .fine {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+</style>

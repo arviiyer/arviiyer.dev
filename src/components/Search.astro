@@ -1,0 +1,228 @@
+---
+// Site search. The index is built by Pagefind after `astro build` and served as
+// static files from /pagefind/, so there is no search server.
+---
+
+<button class="open" type="button" data-search-open aria-label="Search the site">
+  <span>Search</span>
+  <kbd>Ctrl K</kbd>
+</button>
+
+<dialog class="search" data-search aria-label="Search">
+  <div class="box">
+    <input
+      type="search"
+      data-search-input
+      placeholder="Search writeups and tools"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <p class="status" data-search-status>Type to search.</p>
+    <ol data-search-results></ol>
+    <p class="hint"><kbd>Esc</kbd> to close</p>
+  </div>
+</dialog>
+
+<script>
+  type Result = { url: string; excerpt: string; meta: { title?: string } };
+  type Pagefind = {
+    init?: () => Promise<void>;
+    search: (q: string) => Promise<{ results: { data: () => Promise<Result> }[] }>;
+  };
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-search]')!;
+  const input = dialog.querySelector<HTMLInputElement>('[data-search-input]')!;
+  const list = dialog.querySelector<HTMLOListElement>('[data-search-results]')!;
+  const status = dialog.querySelector<HTMLElement>('[data-search-status]')!;
+
+  let engine: Pagefind | null = null;
+  let failed = false;
+  let latest = 0;
+
+  async function load(): Promise<Pagefind | null> {
+    if (engine || failed) return engine;
+    try {
+      // Built after the site, so the bundler must not try to resolve it.
+      const url = '/pagefind/pagefind.js';
+      engine = (await import(/* @vite-ignore */ url)) as Pagefind;
+      await engine.init?.();
+    } catch {
+      failed = true;
+      status.textContent = import.meta.env.DEV
+        ? 'No search index yet. Restart the preview (./scripts/npm.sh run dev) to build it.'
+        : 'Search is unavailable right now.';
+    }
+    return engine;
+  }
+
+  function open() {
+    if (dialog.open) return;
+    dialog.showModal();
+    input.select();
+    void load();
+  }
+
+  async function run() {
+    const query = input.value.trim();
+    const ticket = ++latest;
+    if (!query) {
+      list.replaceChildren();
+      status.textContent = 'Type to search.';
+      return;
+    }
+    const pf = await load();
+    if (!pf) return;
+    const found = await pf.search(query);
+    const items = await Promise.all(found.results.slice(0, 8).map((r) => r.data()));
+    if (ticket !== latest) return; // a newer keystroke already answered
+
+    list.replaceChildren(
+      ...items.map((item) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = item.url;
+        const title = document.createElement('strong');
+        title.textContent = item.meta.title ?? item.url;
+        const excerpt = document.createElement('span');
+        // Pagefind escapes page text and only adds <mark> around matches.
+        excerpt.innerHTML = item.excerpt;
+        a.append(title, excerpt);
+        li.append(a);
+        return li;
+      }),
+    );
+    const total = found.results.length;
+    status.textContent = total === 0 ? `Nothing found for "${query}".` : `${total} result${total === 1 ? '' : 's'}`;
+  }
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(run, 120);
+  });
+
+  document.querySelector('[data-search-open]')?.addEventListener('click', open);
+  document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      open();
+    }
+  });
+  // Clicking the dimmed backdrop closes the dialog.
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+</script>
+
+<style>
+  .open {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.3rem 0.6rem;
+    cursor: pointer;
+  }
+
+  .open:hover {
+    color: var(--ink);
+    border-color: var(--muted);
+  }
+
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 0.05rem 0.3rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 34rem) {
+    .open kbd {
+      display: none;
+    }
+  }
+
+  .search {
+    width: min(40rem, calc(100vw - 2rem));
+    margin-top: 12vh;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 20px 60px rgb(0 0 0 / 0.3);
+  }
+
+  .search::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+
+  .box {
+    padding: 1rem;
+  }
+
+  input {
+    width: 100%;
+    font: inherit;
+    font-size: 1.0625rem;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.65rem 0.8rem;
+  }
+
+  .status,
+  .hint {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.75rem;
+  }
+
+  ol {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+
+  ol :global(a) {
+    display: block;
+    padding: 0.65rem 0.6rem;
+    border-radius: var(--radius);
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  ol :global(a:hover),
+  ol :global(a:focus-visible) {
+    background: var(--accent-soft);
+  }
+
+  ol :global(strong) {
+    display: block;
+    font-size: 1rem;
+  }
+
+  ol :global(span) {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin-top: 0.15rem;
+  }
+
+  ol :global(mark) {
+    background: transparent;
+    color: var(--accent-strong);
+    font-weight: 600;
+  }
+</style>

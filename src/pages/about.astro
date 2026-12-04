@@ -1,0 +1,114 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { SITE } from '../consts';
+
+// Optional headshot: drop a file named headshot.jpg (or .png / .webp) into src/assets/.
+// Until one exists, the page shows initials instead.
+const found = import.meta.glob<{ default: ImageMetadata }>('../assets/headshot.{jpg,jpeg,png,webp}', {
+  eager: true,
+});
+const headshot = Object.values(found)[0]?.default;
+const initials = SITE.author
+  .split(' ')
+  .map((part) => part[0])
+  .join('');
+---
+
+<Base title="About" description="Who writes arviiyer.dev and how the writeups are made.">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="label">About</p>
+      <h1>About this site</h1>
+      <p>Who writes it and how the writeups are made.</p>
+    </header>
+
+    <div class="layout">
+      <div class="portrait">
+        {
+          headshot ? (
+            <Image src={headshot} alt={`Portrait of ${SITE.author}`} width={320} height={320} />
+          ) : (
+            <span class="initials" aria-hidden="true">{initials}</span>
+          )
+        }
+      </div>
+
+      <div class="prose">
+        <p>
+          I'm {SITE.author}, a cybersecurity analyst working in security operations, and I hold
+          the AWS Certified Security – Specialty certification. This site is where I publish
+          security and infrastructure work in a form that others can reproduce.
+        </p>
+        <p>
+          The writeups cover detection engineering, cloud security, networking and self-hosted
+          infrastructure. Some are step-by-step guides, some explain a single detection and how
+          to test it, and some analyze how a system works or why it failed. Each one comes from
+          a working deployment in a homelab that is operated like a small production
+          environment, with network segmentation, single sign-on, central logging, runtime
+          detection and vulnerability scanning.
+        </p>
+
+        <h2>How the writeups are written</h2>
+        <ul>
+          <li>Everything is built and tested before it is published.</li>
+          <li>Commands and configuration are complete, with the reasoning behind each choice.</li>
+          <li>Guides end with a way to verify the result. Detections come with a way to trigger them.</li>
+          <li>Diagrams and screenshots are used where they explain something faster than text.</li>
+          <li>
+            Addresses, hostnames and other environment details are replaced with example values.
+          </li>
+        </ul>
+
+        <h2>How this site is built</h2>
+        <p>
+          The site is static HTML in a private S3 bucket behind CloudFront. The AWS setup is
+          defined in Terraform, and deployments use short-lived credentials instead of stored
+          keys. The <a href={SITE.repo} rel="noopener">source is public</a>.
+        </p>
+
+        <h2>Contact</h2>
+        <p>
+          Corrections and questions are welcome through{' '}
+          {SITE.linkedin ? <a href={SITE.linkedin} rel="me noopener">LinkedIn</a> : null}
+          {SITE.linkedin ? ' or ' : null}
+          <a href={SITE.github} rel="me noopener">GitHub</a>. To report a security problem with
+          this site, see <a href="/.well-known/security.txt">security.txt</a>.
+        </p>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .layout {
+    display: grid;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 48rem) {
+    .layout {
+      grid-template-columns: 12rem minmax(0, 1fr);
+    }
+  }
+
+  .portrait :global(img),
+  .initials {
+    width: 10rem;
+    height: 10rem;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    object-fit: cover;
+  }
+
+  .initials {
+    display: grid;
+    place-items: center;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-family: var(--font-mono);
+    font-size: 2.5rem;
+    font-weight: 600;
+  }
+</style>

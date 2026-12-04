@@ -1,0 +1,25 @@
+# Build output and dependencies
+node_modules/
+dist/
+.astro/
+.dev-index/
+
+# Drafts never leave this machine. They show up in `npm run dev` only.
+drafts/*
+!drafts/.gitkeep
+
+# Terraform: state, plans, and the files that carry account-specific values
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+backend.hcl
+terraform.tfvars
+crash.log
+
+# Local environment and editor files
+.env
+.env.*
+!.env.example
+.DS_Store
+.obsidian/

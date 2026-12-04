@@ -1,0 +1,235 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import WriteupRow from '../../components/WriteupRow.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { SITE, topicLabel, typeLabel } from '../../consts';
+import { formatDate, getWriteups, isoDate } from '../../lib/writeups';
+
+export async function getStaticPaths() {
+  const writeups = await getWriteups();
+  return writeups.map((writeup) => ({ params: { slug: writeup.id }, props: { writeup, writeups } }));
+}
+
+const { writeup, writeups } = Astro.props;
+const { data } = writeup;
+const { Content, headings } = await render(writeup);
+
+// Table of contents: second- and third-level headings only.
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const related = writeups
+  .filter((a) => a.id !== writeup.id && a.data.topic === data.topic)
+  .slice(0, 3);
+// Lab tools this writeup covers, with their display names.
+const tools = (await getCollection('lab')).filter((t) => data.tools.includes(t.id));
+---
+
+<Base title={data.title} description={data.description} type="article" noindex={writeup.isDraft}>
+  <article class="wrap" data-pagefind-body>
+    <header class="page-head">
+      <p class="label">
+        <a href="/writeups/">Writeups</a>
+        <span aria-hidden="true">/</span>
+        <a href={`/types/${data.type}/`}>{typeLabel(data.type)}</a>
+        <span aria-hidden="true">/</span>
+        <a href={`/topics/${data.topic}/`}>{topicLabel(data.topic)}</a>
+        {writeup.isDraft && <span class="badge">Draft, not published</span>}
+      </p>
+      <h1>{data.title}</h1>
+      <p>{data.description}</p>
+      <p class="meta label" data-pagefind-ignore>
+        <span>{SITE.author}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={isoDate(data.pubDate)}>{formatDate(data.pubDate)}</time>
+        {
+          data.updatedDate && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                Updated <time datetime={isoDate(data.updatedDate)}>{formatDate(data.updatedDate)}</time>
+              </span>
+            </>
+          )
+        }
+      </p>
+    </header>
+
+    <div class="layout">
+      <div class="prose">
+        <Content />
+        {
+          data.tags.length > 0 && (
+            <p class="tags label" data-pagefind-ignore>
+              {data.tags.map((tag) => (
+                <span>#{tag}</span>
+              ))}
+            </p>
+          )
+        }
+      </div>
+
+      <aside class="side" data-pagefind-ignore>
+        {
+          toc.length > 1 && (
+            <nav class="toc" aria-label="On this page">
+              <p class="label">On this page</p>
+              <ol>
+                {toc.map((h) => (
+                  <li class:list={{ sub: h.depth === 3 }}>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
+        {
+          tools.length > 0 && (
+            <div class="used">
+              <p class="label">Tools in this writeup</p>
+              <ul>
+                {tools.map((tool) => (
+                  <li>
+                    <a href={`/lab/#${tool.id}`}>{tool.data.name}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </article>
+  <Lightbox />
+
+  {
+    related.length > 0 && (
+      <section class="section more">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>More on {topicLabel(data.topic)}</h2>
+          </div>
+          {related.map((a) => <WriteupRow writeup={a} />)}
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .page-head {
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 2.5rem;
+  }
+
+  .page-head .label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .page-head .meta {
+    margin-top: 1.25rem;
+    font-size: 0.75rem;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  .side > * + * {
+    margin-top: 2rem;
+  }
+
+  @media (min-width: 62rem) {
+    .layout {
+      grid-template-columns: minmax(0, var(--prose)) minmax(0, 1fr);
+    }
+
+    .side {
+      position: sticky;
+      top: 5rem;
+      align-self: start;
+      max-height: calc(100vh - 6rem);
+      overflow-y: auto;
+    }
+  }
+
+  /* On narrow screens the contents list sits above the text. */
+  @media (max-width: 61.99rem) {
+    .side {
+      order: -1;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+  }
+
+  .toc ol {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    border-left: 1px solid var(--line);
+  }
+
+  .toc li a {
+    display: block;
+    padding: 0.25rem 0 0.25rem 0.9rem;
+    margin-left: -1px;
+    border-left: 1px solid transparent;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .toc li.sub a {
+    padding-left: 1.8rem;
+  }
+
+  .toc li a:hover {
+    color: var(--ink);
+    border-left-color: var(--accent);
+  }
+
+  .used ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+  }
+
+  .used a {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.8125rem;
+    text-decoration: none;
+  }
+
+  .used a:hover {
+    border-color: var(--accent);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .more {
+    margin-top: 4rem;
+    border-top: 1px solid var(--line);
+  }
+</style>

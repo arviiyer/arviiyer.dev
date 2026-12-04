@@ -1,0 +1,85 @@
+---
+import { topicLabel, typeLabel } from '../consts';
+import { formatDate, isoDate, type Writeup } from '../lib/writeups';
+
+interface Props {
+  writeup: Writeup;
+  lead?: boolean;
+}
+
+const { writeup, lead = false } = Astro.props;
+const { data } = writeup;
+---
+
+<article class:list={['row', { lead }]}>
+  <p class="label">
+    <time datetime={isoDate(data.pubDate)}>{formatDate(data.pubDate)}</time>
+    <span aria-hidden="true">/</span>
+    <a href={`/types/${data.type}/`}>{typeLabel(data.type)}</a>
+    <span aria-hidden="true">/</span>
+    <a href={`/topics/${data.topic}/`}>{topicLabel(data.topic)}</a>
+    {writeup.isDraft && <span class="badge">Draft</span>}
+  </p>
+  <h3><a href={`/writeups/${writeup.id}/`}>{data.title}</a></h3>
+  <p class="muted">{data.description}</p>
+</article>
+
+<style>
+  .row {
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .row:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    margin-block: 0.4rem 0.35rem;
+  }
+
+  h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    color: var(--accent);
+  }
+
+  .muted {
+    max-width: var(--prose);
+  }
+
+  /* The newest or featured writeup gets a larger treatment. */
+  .lead {
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .lead:first-child {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .lead h3 {
+    font-size: clamp(1.5rem, 3.5vw, 1.875rem);
+  }
+
+  .lead .muted {
+    font-size: 1.0625rem;
+  }
+</style>

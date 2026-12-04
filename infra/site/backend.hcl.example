@@ -1,0 +1,4 @@
+# Copy to backend.hcl (gitignored) and fill in the bucket name printed by infra/bootstrap.
+bucket  = "arviiyer-dev-tfstate-REPLACE_WITH_SUFFIX"
+region  = "us-east-1"
+profile = "admin-prod"

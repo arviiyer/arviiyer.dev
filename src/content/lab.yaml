@@ -1,0 +1,112 @@
+# The tools behind the lab. One entry per tool; the key (e.g. "falco") is what
+# a writeup lists under `tools:` to be linked from this page.
+# Rule for this file: name the tool and what it does, never where it runs.
+# No versions, hostnames, IP addresses or network layout.
+
+falco:
+  name: Falco
+  category: Detection
+  use: Runtime threat detection on the lab's servers, with rules tuned to cut noise.
+  url: https://falco.org/
+
+trivy:
+  name: Trivy
+  category: Detection
+  use: Weekly scans of container images and configuration for vulnerabilities, misconfigurations and secrets.
+  url: https://trivy.dev/
+
+loki:
+  name: Grafana Loki
+  category: Detection
+  use: Central log store. Log-based detection rules run here and alert on matches.
+  url: https://grafana.com/oss/loki/
+
+prometheus:
+  name: Prometheus
+  category: Observability
+  use: Metrics and alert rules for hosts and services.
+  url: https://prometheus.io/
+
+alertmanager:
+  name: Alertmanager
+  category: Observability
+  use: Routes alerts to chat. A dead-man switch reports when alerting itself is down.
+  url: https://prometheus.io/docs/alerting/latest/alertmanager/
+
+grafana:
+  name: Grafana
+  category: Observability
+  use: Dashboards across metrics and logs.
+  url: https://grafana.com/oss/grafana/
+
+uptime-kuma:
+  name: Uptime Kuma
+  category: Observability
+  use: Availability checks for each service.
+  url: https://uptimekuma.org/
+
+opnsense:
+  name: OPNsense
+  category: Networking
+  use: Firewall and router. Segments the network into VLANs and enforces DNS policy.
+  url: https://opnsense.org/
+
+pihole:
+  name: Pi-hole
+  category: Networking
+  use: DNS filtering for the home and lab networks.
+  url: https://pi-hole.net/
+
+tailscale:
+  name: Tailscale
+  category: Networking
+  use: Private remote access to internal services, with least-privilege ACLs.
+  url: https://tailscale.com/
+
+caddy:
+  name: Caddy
+  category: Networking
+  use: Reverse proxy with automatic TLS in front of the internal web applications.
+  url: https://caddyserver.com/
+
+authentik:
+  name: authentik
+  category: Identity
+  use: Single sign-on and access control for internal applications.
+  url: https://goauthentik.io/
+
+proxmox:
+  name: Proxmox VE
+  category: Platform
+  use: The virtualization cluster everything else runs on.
+  url: https://www.proxmox.com/en/products/proxmox-virtual-environment/overview
+
+proxmox-backup:
+  name: Proxmox Backup Server
+  category: Platform
+  use: Deduplicated, scheduled backups of the virtual machines.
+  url: https://www.proxmox.com/en/products/proxmox-backup-server/overview
+
+forgejo:
+  name: Forgejo
+  category: Automation
+  use: Self-hosted Git and CI. Changes are tested automatically before they are deployed.
+  url: https://forgejo.org/
+
+renovate:
+  name: Renovate
+  category: Automation
+  use: Tracks new versions of container images and proposes the updates.
+  url: https://docs.renovatebot.com/
+
+ansible:
+  name: Ansible
+  category: Automation
+  use: Installs and configures detection agents and applies patches across hosts.
+  url: https://docs.ansible.com/
+
+terraform:
+  name: Terraform
+  category: Automation
+  use: Infrastructure as code, including the AWS setup that serves this site.
+  url: https://developer.hashicorp.com/terraform

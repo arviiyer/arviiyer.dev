@@ -1,0 +1,104 @@
+---
+import { TOPICS, TYPES } from '../consts';
+import type { Writeup } from '../lib/writeups';
+
+interface Props {
+  writeups: Writeup[];
+  // The filter in use, e.g. "type:guide" or "topic:networking".
+  // Leave out on the full list. "none" highlights nothing.
+  active?: string;
+}
+
+const { writeups, active } = Astro.props;
+const ofType = (slug: string) => writeups.filter((a) => a.data.type === slug).length;
+const ofTopic = (slug: string) => writeups.filter((a) => a.data.topic === slug).length;
+const current = (key: string) => (active === key ? 'page' : undefined);
+---
+
+<div class="filters">
+  <div class="group">
+    <span class="label" id="filter-type">Type</span>
+    <ul class="pills" aria-labelledby="filter-type">
+      <li>
+        <a href="/writeups/" aria-current={active === undefined ? 'page' : undefined}>
+          All <span>{writeups.length}</span>
+        </a>
+      </li>
+      {
+        TYPES.map((t) => (
+          <li>
+            <a href={`/types/${t.slug}/`} aria-current={current(`type:${t.slug}`)}>
+              {t.plural} <span>{ofType(t.slug)}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <div class="group">
+    <span class="label" id="filter-topic">Topic</span>
+    <ul class="pills" aria-labelledby="filter-topic">
+      {
+        TOPICS.map((t) => (
+          <li>
+            <a href={`/topics/${t.slug}/`} aria-current={current(`topic:${t.slug}`)}>
+              {t.label} <span>{ofTopic(t.slug)}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+<style>
+  .filters {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .group {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  a:hover {
+    border-color: var(--accent);
+  }
+
+  a[aria-current='page'] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-strong);
+  }
+
+  a span {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+</style>

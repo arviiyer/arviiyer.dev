@@ -1,0 +1,97 @@
+---
+interface Props {
+  name: string;
+  category: string;
+  use: string;
+  url: string;
+  // Set on the Lab page so writeups can link straight to a tool: /lab/#falco
+  anchor?: string;
+  // Writeups that cover this tool, each with its type label (Guide, Detection, ...).
+  writeups?: { id: string; title: string; type: string }[];
+}
+
+const { name, category, use, url, anchor, writeups = [] } = Astro.props;
+// Two-letter monogram, e.g. "Proxmox VE" -> "PV", "Falco" -> "FA".
+const words = name.split(/\s+/);
+const monogram = (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase();
+---
+
+<article class="tool" id={anchor}>
+  <span class="mono" aria-hidden="true">{monogram}</span>
+  <div>
+    <p class="label">{category}</p>
+    <h3><a href={url} rel="noopener">{name}</a></h3>
+    <p class="muted">{use}</p>
+    {
+      writeups.length > 0 && (
+        <ul class="writeups">
+          {writeups.map((writeup) => (
+            <li>
+              <a href={`/writeups/${writeup.id}/`}>{writeup.type}: {writeup.title}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .tool {
+    display: flex;
+    gap: 0.9rem;
+    padding: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .tool:target {
+    border-color: var(--accent);
+  }
+
+  .mono {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  h3 {
+    font-size: 1.0625rem;
+    margin-block: 0.15rem 0.25rem;
+  }
+
+  h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    color: var(--accent);
+  }
+
+  .muted {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .writeups {
+    list-style: none;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .writeups li + li {
+    margin-top: 0.3rem;
+  }
+</style>

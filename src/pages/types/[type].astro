@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import WriteupRow from '../../components/WriteupRow.astro';
+import Filters from '../../components/Filters.astro';
+import { TYPES } from '../../consts';
+import { getWriteups } from '../../lib/writeups';
+
+// One page per type, even while a type has no writeups yet.
+export function getStaticPaths() {
+  return TYPES.map((type) => ({ params: { type: type.slug }, props: { type } }));
+}
+
+const { type } = Astro.props;
+const all = await getWriteups();
+const writeups = all.filter((a) => a.data.type === type.slug);
+---
+
+<Base title={type.plural} description={type.blurb} noindex={writeups.length === 0}>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="label"><a href="/writeups/">Writeups</a> / Type</p>
+      <h1>{type.plural}</h1>
+      <p>{type.blurb}</p>
+    </header>
+    <Filters writeups={all} active={`type:${type.slug}`} />
+    <div class="list">
+      {
+        writeups.length > 0 ? (
+          writeups.map((writeup) => <WriteupRow writeup={writeup} />)
+        ) : (
+          <p class="empty">Nothing here yet.</p>
+        )
+      }
+    </div>
+  </div>
+</Base>
+
+<style>
+  .list {
+    margin-top: 2.5rem;
+  }
+</style>

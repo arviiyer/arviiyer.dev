@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import WriteupRow from '../../components/WriteupRow.astro';
+import Filters from '../../components/Filters.astro';
+import { getWriteups } from '../../lib/writeups';
+
+const writeups = await getWriteups();
+---
+
+<Base
+  title="Writeups"
+  description="Guides, detections, analysis and reference material on detection engineering, cloud security, networking and self-hosted infrastructure."
+>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="label">Writeups</p>
+      <h1>All writeups</h1>
+      <p>
+        Newest first. Filter by type or topic, or follow new writeups through the{' '}
+        <a href="/rss.xml">RSS feed</a>.
+      </p>
+    </header>
+    <Filters writeups={writeups} />
+    <div class="list">
+      {
+        writeups.length > 0 ? (
+          writeups.map((writeup) => <WriteupRow writeup={writeup} />)
+        ) : (
+          <p class="empty">The first writeup is on its way.</p>
+        )
+      }
+    </div>
+  </div>
+</Base>
+
+<style>
+  .list {
+    margin-top: 2.5rem;
+  }
+</style>

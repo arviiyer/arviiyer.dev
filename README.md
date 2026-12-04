@@ -1,0 +1,204 @@
+# arviiyer.dev
+
+Source for [arviiyer.dev](https://arviiyer.dev): guides, detections and technical analysis on
+detection engineering, cloud security, networking and self-hosted infrastructure.
+
+It is a static site. [Astro](https://astro.build/) turns Markdown into plain HTML, the files sit
+in a private S3 bucket, and CloudFront serves them. The AWS setup is defined in Terraform, and
+deploys run from GitHub Actions without any stored AWS credentials.
+
+## How it fits together
+
+```
+write Markdown ──> git push ──> GitHub Actions ──> S3 (private) ──> CloudFront ──> visitor
+                                  build job: no AWS access
+                                  deploy job: short-lived role via OIDC
+```
+
+| Folder | What it holds |
+|---|---|
+| `src/content/writeups/` | Published writeups: one Markdown file each, or a folder with its images |
+| `src/content/lab.yaml` | The tools listed on the Lab page |
+| `src/assets/fonts/` | Self-hosted fonts |
+| `src/pages/`, `src/components/`, `src/layouts/` | Page templates and building blocks |
+| `src/consts.ts` | Site name, navigation, writeup types, topics, social links |
+| `src/lib/figures.mjs` | Turns images in writeups into figures; places diagrams inline |
+| `drafts/` | Unpublished writeups. Gitignored, so they cannot be deployed |
+| `infra/bootstrap/` | Terraform: the bucket that stores Terraform state (one-time) |
+| `infra/site/` | Terraform: S3 bucket, CloudFront, certificate, deploy role |
+| `.github/workflows/deploy.yml` | Build and deploy on every push to `main` |
+| `scripts/npm.sh` | Runs npm inside a container (see "Security choices") |
+
+## Working on the site
+
+Requires Podman or Docker. Nothing from npm runs directly on the host.
+
+```bash
+./scripts/npm.sh install        # once, and after changing package.json
+./scripts/npm.sh run dev        # live preview at http://localhost:4321, drafts included
+./scripts/npm.sh run build      # production build into dist/, without drafts
+./scripts/npm.sh run preview    # serve dist/ at http://localhost:4321
+```
+
+To see drafts in a production-style build: `SHOW_DRAFTS=1 ./scripts/npm.sh run build`.
+
+Search needs an index that is made from built pages. `run dev` therefore builds the site once
+into `.dev-index/` before the live preview starts, and serves the index from there. A writeup
+added while the preview is running becomes searchable after a restart.
+
+## Adding a writeup
+
+1. Create a draft. One file is enough for text only. Use a folder when the writeup has
+   diagrams or screenshots, and put the images next to `index.md`:
+
+   ```
+   drafts/my-writeup.md
+   drafts/my-writeup/index.md
+   drafts/my-writeup/traffic-flow.svg
+   ```
+
+   Front matter:
+
+   ```yaml
+   ---
+   title: Segment IoT devices with a dedicated VLAN
+   description: One or two sentences for listings and search results.
+   pubDate: 2026-12-03
+   type: guide              # guide, detection, analysis or reference
+   topic: networking        # detection-engineering, cloud-security, homelab or networking
+   tags: [vlan, firewall]
+   tools: [opnsense]        # keys from src/content/lab.yaml; links the writeup on the Lab page
+   ---
+   ```
+
+2. Preview it with `./scripts/npm.sh run dev`. Drafts carry a "Draft" badge.
+3. To publish, move the file or folder to `src/content/writeups/`, commit, and push to `main`.
+
+### Writeup types
+
+| Type | Use it for | Usual sections |
+|---|---|---|
+| `guide` | Building or configuring something | What this covers, Before you start, numbered steps, Verify, Troubleshooting |
+| `detection` | One detection | What it detects, Data source, The rule, Test it, Tune it, Respond |
+| `analysis` | How something works or why it failed | Summary, Background, Evidence, Findings, What to change |
+| `reference` | Lookup material | Whatever is quickest to scan: tables and command lists |
+
+### House style
+
+Writeups are written for a reader who wants to reproduce the result, not as a record of
+what happened.
+
+- **Title:** the outcome, e.g. "Segment IoT devices with a dedicated VLAN".
+- **Voice:** address the reader or use the imperative ("Create the VLAN"). No first-person
+  narrative. The About page is the one place written in the first person.
+- **Completeness:** full commands and configuration, with the reason for each choice.
+- **Example values only:** `example.com`, the documentation ranges `192.0.2.0/24`,
+  `198.51.100.0/24` and `203.0.113.0/24`, and generic host names. Never real addresses,
+  hostnames, VLAN numbers, versions that reveal patch state, or account IDs.
+- **Menu paths:** bold with arrows, e.g. **Settings → DNS → Overrides**.
+
+### Diagrams and screenshots
+
+Use a visual where it explains something faster than text. Leave it out where it would only
+decorate.
+
+| Use | When |
+|---|---|
+| Diagram | Traffic flows, architectures, sequences, before-and-after comparisons |
+| Screenshot | A step in a web interface that is hard to describe, or what the finished result looks like |
+| Table | Settings and their values |
+| Nothing | Steps that are only commands: a code block is clearer |
+
+Put the image next to the writeup and reference it on a line of its own:
+
+```markdown
+![What the image shows, for readers who cannot see it](./traffic-flow.svg "Optional caption")
+```
+
+Alt text is required; the build fails without it. Readers can click any figure to enlarge it.
+
+**Diagrams** are SVG files. The build places them inline in the page, so their text uses the
+site's fonts and their colors follow the light or dark theme. A diagram file must follow
+these rules:
+
+- No `<style>`, no `<script>` and no links to outside files. The build rejects them.
+- A `viewBox` about 720 wide, and text of 12.5 or larger, so it stays readable in the column.
+- Shapes get their colors from the classes below (`src/styles/global.css`). Repeat the
+  light-theme color as a plain attribute, so the file also looks right when opened on its own.
+
+  | Class | Use |
+  |---|---|
+  | `d-panel` | Background of the whole diagram |
+  | `d-box`, `d-box-accent`, `d-box-ok`, `d-box-bad` | Boxes: neutral, highlighted, good outcome, bad outcome |
+  | `d-line`, `d-head` | Connector lines and arrowheads |
+  | `d-rule` | Dividers |
+  | `d-text`, `d-sub` | Main text and secondary text |
+  | `d-label`, `d-mono` | Small uppercase labels and monospace text |
+
+- After changing only the diagram file, save the writeup file again (or delete `.astro/`),
+  so the preview picks up the change.
+
+**Screenshots** are PNG files. The build converts them to WebP and removes their metadata.
+Before adding one:
+
+- Crop it to the part that matters.
+- Check it for anything that identifies the environment: addresses, hostnames, account IDs,
+  email addresses, usernames, browser tabs and bookmarks. Retake it with example values, or
+  cover the detail with a solid box. Blurred text can sometimes be recovered.
+
+## Infrastructure
+
+Everything is in `us-east-1` in a dedicated AWS account. Terraform is run by hand from a laptop
+with a short-lived IAM Identity Center login; the deploy pipeline cannot change infrastructure.
+
+First-time setup:
+
+```bash
+aws sso login --sso-session arviiyer
+export AWS_PROFILE=admin-prod
+
+# 1. State bucket (one-time)
+cd infra/bootstrap
+terraform init && terraform apply
+# note the state_bucket output
+
+# 2. Site
+cd ../site
+cp backend.hcl.example backend.hcl      # fill in the state bucket name
+terraform init -backend-config=backend.hcl
+
+# 3. Request the certificate, then add the printed CNAME records at the DNS provider
+terraform apply -target=aws_acm_certificate.site
+terraform output acm_validation_records
+
+# 4. Everything else (waits until the certificate is issued)
+terraform apply
+```
+
+After the apply:
+
+1. Point the apex and `www` records at the `cloudfront_domain_name` output (CNAME, DNS only).
+2. In the GitHub repository, create an environment named `production`, limit it to the `main`
+   branch, and add three environment secrets from the Terraform outputs:
+   `AWS_DEPLOY_ROLE_ARN`, `SITE_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`.
+3. In the CloudFront console, subscribe the distribution to the flat-rate **Free** pricing plan.
+
+## Security choices
+
+- **Private bucket.** Block Public Access is on. Only this CloudFront distribution can read
+  objects, through Origin Access Control and a bucket policy tied to the distribution's ARN.
+- **No stored cloud credentials.** GitHub Actions gets 15-minute credentials through OIDC. The
+  role can upload to one bucket and invalidate one distribution, and it trusts only this
+  repository's `production` environment.
+- **Build and deploy are separate jobs.** The build runs third-party npm packages and has no AWS
+  access. The deploy has AWS access and runs no project code.
+- **npm guardrails** (`.npmrc`): install scripts are off, versions are exact, and a release must
+  be at least 7 days old before it can be installed. Locally, npm only runs inside a container
+  that sees this folder and nothing else.
+- **Pinned actions.** Every GitHub Action is pinned to a full commit SHA.
+- **Content Security Policy.** Each page carries a CSP that allows only this site's own scripts
+  and styles, by hash. HSTS and the other security headers come from CloudFront.
+- **No tracking.** No cookies, no analytics scripts, no third-party requests.
+- **Drafts cannot leak.** `drafts/` is gitignored, so the pipeline never sees it.
+
+To report a security problem, see [`security.txt`](public/.well-known/security.txt).

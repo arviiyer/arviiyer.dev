@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import { LAB_CATEGORIES, typeLabel } from '../../consts';
+import { getWriteups } from '../../lib/writeups';
+import { getTools } from '../../lib/lab';
+
+const tools = await getTools();
+const writeups = await getWriteups();
+
+const groups = LAB_CATEGORIES.map((category) => ({
+  category,
+  tools: tools.filter((t) => t.data.category === category),
+})).filter((g) => g.tools.length > 0);
+
+// Writeups that list a tool in their front matter.
+const writeupsFor = (toolId: string) =>
+  writeups
+    .filter((a) => a.data.tools.includes(toolId))
+    .map((a) => ({ id: a.id, title: a.data.title, type: typeLabel(a.data.type) }));
+---
+
+<Base title="The Lab" description="The open-source tools the lab runs on, what each one does, and the writeups that cover it.">
+  <div class="wrap" data-pagefind-body>
+    <header class="page-head">
+      <p class="label">The Lab</p>
+      <h1>What the lab runs on</h1>
+      <p>
+        The lab is a private network operated like a small production environment: segmented,
+        monitored, patched and backed up. These are the tools it is built on. Where a writeup
+        covers a tool, it is linked from the tool's card.
+      </p>
+    </header>
+
+    {
+      groups.map((group) => (
+        <section class="group">
+          <div class="section-head">
+            <h2>{group.category}</h2>
+            <span class="label">{group.tools.length}</span>
+          </div>
+          <div class="grid">
+            {group.tools.map((tool) => (
+              <ToolCard {...tool.data} anchor={tool.id} writeups={writeupsFor(tool.id)} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .group + .group {
+    margin-top: 2.75rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 0.9rem;
+  }
+</style>
