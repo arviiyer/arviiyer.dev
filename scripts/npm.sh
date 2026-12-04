@@ -16,8 +16,14 @@ runtime="$(command -v podman || command -v docker)"
 args=("$@")
 # The dev and preview servers must listen on all interfaces inside the container;
 # the port is published on localhost only.
+#
+# --ignore-lock: Astro notes the process ID of a running server in .astro/ and
+# refuses to start while that process looks alive. Every container numbers its
+# processes from 1 again, so a note left by a stopped preview matches an unrelated
+# process and blocks the next start. The published port already prevents two
+# previews at the same time.
 if [[ "${1:-}" == "run" && ( "${2:-}" == "dev" || "${2:-}" == "preview" ) ]]; then
-  args+=(-- --host 0.0.0.0)
+  args+=(-- --host 0.0.0.0 --ignore-lock)
 fi
 
 tty=()
