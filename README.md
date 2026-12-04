@@ -78,7 +78,7 @@ added while the preview is running becomes searchable after a restart.
 
 | Type | Use it for | Usual sections |
 |---|---|---|
-| `guide` | Building or configuring something | What this covers, Before you start, numbered steps, Verify, Troubleshooting |
+| `guide` | Building or configuring something | What this covers, Why it matters, Before you start, numbered steps, Verify, Troubleshooting |
 | `detection` | One detection | What it detects, Data source, The rule, Test it, Tune it, Respond |
 | `analysis` | How something works or why it failed | Summary, Background, Evidence, Findings, What to change |
 | `reference` | Lookup material | Whatever is quickest to scan: tables and command lists |
@@ -89,6 +89,11 @@ Writeups are written for a reader who wants to reproduce the result, not as a re
 what happened.
 
 - **Title:** the outcome, e.g. "Segment IoT devices with a dedicated VLAN".
+- **Reader:** technical, but possibly new to the topic, such as someone starting a homelab.
+  Explain a term and spell out an abbreviation the first time it appears. Where an idea is
+  hard to picture, use one plain comparison, such as an email as a letter in an envelope.
+  Keep the full technical detail.
+- **Order:** say why the topic matters right after the summary, before the requirements.
 - **Voice:** address the reader or use the imperative ("Create the VLAN"). No first-person
   narrative. The About page is the one place written in the first person.
 - **Completeness:** full commands and configuration, with the reason for each choice.
@@ -100,11 +105,11 @@ what happened.
 ### Diagrams and screenshots
 
 Use a visual where it explains something faster than text. Leave it out where it would only
-decorate.
+decorate or repeat what the text already says, such as a before-and-after of the result.
 
 | Use | When |
 |---|---|
-| Diagram | Traffic flows, architectures, sequences, before-and-after comparisons |
+| Diagram | An idea that is hard to picture from text: what a message contains, how traffic flows, how parts fit together |
 | Screenshot | A step in a web interface that is hard to describe, or what the finished result looks like |
 | Table | Settings and their values |
 | Nothing | Steps that are only commands: a code block is clearer |
