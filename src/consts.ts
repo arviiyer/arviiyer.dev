@@ -8,7 +8,7 @@ export const SITE = {
   author: 'Arvind Iyer',
   github: 'https://github.com/arviiyer',
   // Leave empty to hide the link.
-  linkedin: '',
+  linkedin: 'https://www.linkedin.com/in/arviiyer/',
   repo: 'https://github.com/arviiyer/arviiyer.dev',
 } as const;
 
