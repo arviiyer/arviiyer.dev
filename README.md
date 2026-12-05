@@ -207,3 +207,13 @@ After the apply:
 - **Drafts cannot leak.** `drafts/` is gitignored, so the pipeline never sees it.
 
 To report a security problem, see [`security.txt`](public/.well-known/security.txt).
+
+## License
+
+| What | License |
+|---|---|
+| Code: page templates, components, styles, scripts, Terraform and the deploy workflow | [MIT](LICENSE) |
+| Writeups, their diagrams and screenshots, and the text of the site's pages | [CC BY 4.0](LICENSE-CC-BY-4.0): free to share and adapt, with credit to Arvind Iyer and a link to the original |
+| Commands and configuration shown inside a writeup | Either of the two above, so they can be copied into a project without a credit line |
+| Fonts in `src/assets/fonts/` | SIL Open Font License; the license files are in `src/assets/fonts/licenses/` |
+| The portrait `src/assets/headshot.jpg` | Not licensed for reuse |
