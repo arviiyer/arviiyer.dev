@@ -20,7 +20,6 @@ const initials = SITE.author
     <header class="page-head">
       <p class="label">About</p>
       <h1>About this site</h1>
-      <p>Who writes it and how the writeups are made.</p>
     </header>
 
     <div class="layout">
@@ -41,18 +40,13 @@ const initials = SITE.author
           security and infrastructure work in a form that others can reproduce.
         </p>
         <p>
-          The writeups cover detection engineering, cloud security, networking and self-hosted
-          infrastructure. Some are step-by-step guides, some explain a single detection and how
-          to test it, and some analyze how a system works or why it failed. Each one comes from
-          a working deployment in a homelab that is operated like a small production
-          environment, with network segmentation, single sign-on, central logging, runtime
-          detection and vulnerability scanning.
+          Each writeup comes from a deployment that runs in the homelab. The{' '}
+          <a href="/lab/">Lab page</a> lists the tools it is built on.
         </p>
 
         <h2>How the writeups are written</h2>
         <ul>
-          <li>Everything is built and tested before it is published.</li>
-          <li>Commands and configuration are complete, with the reasoning behind each choice.</li>
+          <li>Each choice comes with its reason, so that a step can be adapted and not only copied.</li>
           <li>Guides end with a way to verify the result. Detections come with a way to trigger them.</li>
           <li>Diagrams and screenshots are used where they explain something faster than text.</li>
           <li>
