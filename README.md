@@ -194,7 +194,8 @@ After the apply:
   objects, through Origin Access Control and a bucket policy tied to the distribution's ARN.
 - **No stored cloud credentials.** GitHub Actions gets 15-minute credentials through OIDC. The
   role can upload to one bucket and invalidate one distribution, and it trusts only this
-  repository's `production` environment.
+  repository's `production` environment. The repository is matched by its numeric ID as well
+  as its name, so a deleted and re-registered name cannot take its place.
 - **Build and deploy are separate jobs.** The build runs third-party npm packages and has no AWS
   access. The deploy has AWS access and runs no project code.
 - **npm guardrails** (`.npmrc`): install scripts are off, versions are exact, and a release must
