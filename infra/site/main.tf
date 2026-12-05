@@ -154,7 +154,7 @@ resource "aws_cloudfront_origin_access_control" "site" {
   signing_protocol                  = "sigv4"
 }
 
-# Turns /writing/some-post/ into the S3 key /writing/some-post/index.html,
+# Turns /writeups/some-writeup/ into the S3 key /writeups/some-writeup/index.html,
 # and redirects www and slash-less URLs to their canonical form.
 resource "aws_cloudfront_function" "rewrite" {
   name    = "${var.name_prefix}-url-rewrite"
