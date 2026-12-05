@@ -2,7 +2,7 @@
 export const SITE = {
   title: 'Arvind Iyer',
   domain: 'arviiyer.dev',
-  tagline: 'Detection, cloud security and self-hosting, tested in a working lab',
+  tagline: 'Detection, cloud security and self-hosting',
   description:
     'Guides, detections and technical analysis on detection engineering, cloud security, networking and self-hosted infrastructure, built and tested in a working homelab.',
   author: 'Arvind Iyer',
