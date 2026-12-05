@@ -82,8 +82,11 @@ jobs:
             --delete --no-progress \
             --cache-control "public,max-age=31536000,immutable"
           # Pages: browsers always re-check; CloudFront keeps them until the next deploy.
+          # portrait.webp is uploaded by hand and is not in the repository, so it
+          # must be left out here or --delete would remove it.
           aws s3 sync dist "s3://${SITE_BUCKET}" \
             --exclude "_astro/*" \
+            --exclude "portrait.webp" \
             --delete --no-progress \
             --cache-control "public,max-age=0,s-maxage=86400,must-revalidate"
 

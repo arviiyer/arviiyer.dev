@@ -1,18 +1,9 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { SITE } from '../consts';
 
-// Optional headshot: drop a file named headshot.jpg (or .png / .webp) into src/assets/.
-// Until one exists, the page shows initials instead.
-const found = import.meta.glob<{ default: ImageMetadata }>('../assets/headshot.{jpg,jpeg,png,webp}', {
-  eager: true,
-});
-const headshot = Object.values(found)[0]?.default;
-const initials = SITE.author
-  .split(' ')
-  .map((part) => part[0])
-  .join('');
+// The portrait is not part of this repository. /portrait.webp is uploaded to the site
+// bucket by hand, and deploys leave it in place (see README, "The portrait").
 ---
 
 <Base title="About" description="Who writes arviiyer.dev and how the writeups are made.">
@@ -24,13 +15,13 @@ const initials = SITE.author
 
     <div class="layout">
       <div class="portrait">
-        {
-          headshot ? (
-            <Image src={headshot} alt={`Portrait of ${SITE.author}`} width={320} height={320} />
-          ) : (
-            <span class="initials" aria-hidden="true">{initials}</span>
-          )
-        }
+        <img
+          src="/portrait.webp"
+          alt={`Portrait of ${SITE.author}`}
+          width="320"
+          height="320"
+          decoding="async"
+        />
       </div>
 
       <div class="prose">
@@ -87,22 +78,11 @@ const initials = SITE.author
     }
   }
 
-  .portrait :global(img),
-  .initials {
+  .portrait img {
     width: 10rem;
     height: 10rem;
     border-radius: 50%;
     border: 1px solid var(--line);
     object-fit: cover;
-  }
-
-  .initials {
-    display: grid;
-    place-items: center;
-    background: var(--accent-soft);
-    color: var(--accent-strong);
-    font-family: var(--font-mono);
-    font-size: 2.5rem;
-    font-weight: 600;
   }
 </style>

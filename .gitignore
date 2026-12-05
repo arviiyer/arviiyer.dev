@@ -17,6 +17,12 @@ backend.hcl
 terraform.tfvars
 crash.log
 
+# The portrait on the About page is not kept in this repository. The source photo
+# and the web version stay on the author's machine; the web version is uploaded to
+# the site bucket by hand (see README, "The portrait").
+src/assets/headshot.*
+public/portrait.webp
+
 # Local environment and editor files
 .env
 .env.*

@@ -46,6 +46,20 @@ Search needs an index that is made from built pages. `run dev` therefore builds 
 into `.dev-index/` before the live preview starts, and serves the index from there. A writeup
 added while the preview is running becomes searchable after a restart.
 
+### The portrait
+
+The portrait on the About page is the one file of the site that is not in this repository.
+The page loads `/portrait.webp`, which is uploaded to the site bucket by hand. Deploys leave
+it in place.
+
+To replace it, save a square image as `public/portrait.webp` (gitignored, 320 by 320 pixels,
+metadata removed) and upload it:
+
+```bash
+aws s3 cp public/portrait.webp "s3://$(terraform -chdir=infra/site output -raw site_bucket)/portrait.webp" \
+  --content-type image/webp --cache-control "public,max-age=86400"
+```
+
 ## Adding a writeup
 
 1. Create a draft. One file is enough for text only. Use a folder when the writeup has
@@ -217,4 +231,4 @@ To report a security problem, see [`security.txt`](public/.well-known/security.t
 | Writeups, their diagrams and screenshots, and the text of the site's pages | [CC BY 4.0](LICENSE-CC-BY-4.0): free to share and adapt, with credit to Arvind Iyer and a link to the original |
 | Commands and configuration shown inside a writeup | Either of the two above, so they can be copied into a project without a credit line |
 | Fonts in `src/assets/fonts/` | SIL Open Font License; the license files are in `src/assets/fonts/licenses/` |
-| The portrait `src/assets/headshot.jpg` | Not licensed for reuse |
+| The portrait on the About page | Not licensed for reuse, and not kept in this repository |
