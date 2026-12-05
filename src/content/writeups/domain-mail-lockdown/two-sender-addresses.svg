@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 372" font-family="system-ui, sans-serif">
+  <!-- Each shape has a d-* class (theme colors on the site) and the light-theme
+       color as a plain attribute, so the file also looks right on its own. -->
+  <rect class="d-panel" x="0.5" y="0.5" width="719" height="371" rx="8" fill="#ffffff" stroke="#e3e0d8"/>
+
+  <text class="d-label" x="20" y="34" font-size="11" letter-spacing="1" fill="#5a606c">ONE SPOOFED MESSAGE</text>
+  <text class="d-label" x="410" y="34" font-size="11" letter-spacing="1" fill="#5a606c">WHAT THE RECEIVING SERVER CHECKS</text>
+
+  <!-- Row 1: the envelope sender, checked by SPF -->
+  <rect class="d-box" x="20" y="48" width="310" height="100" rx="6" fill="#faf9f6" stroke="#e3e0d8"/>
+  <text class="d-label" x="36" y="72" font-size="11" letter-spacing="1" fill="#5a606c">ENVELOPE · SEEN BY MAIL SERVERS</text>
+  <text class="d-text" x="36" y="99" font-size="15" font-weight="600" fill="#17191e">Envelope sender</text>
+  <text class="d-sub d-mono" x="36" y="123" font-size="12.5" fill="#5a606c">bounce@spoofer.example</text>
+
+  <path class="d-line" d="M334 98H398" fill="none" stroke="#5a606c" stroke-width="1.5"/>
+  <path class="d-head" d="M397 93l9 5-9 5z" fill="#5a606c"/>
+
+  <rect class="d-box" x="410" y="48" width="290" height="100" rx="6" fill="#faf9f6" stroke="#e3e0d8"/>
+  <text class="d-label" x="426" y="72" font-size="11" letter-spacing="1" fill="#5a606c">SPF</text>
+  <text class="d-text" x="426" y="99" font-size="15" font-weight="600" fill="#17191e">Checks the envelope sender</text>
+  <text class="d-sub" x="426" y="123" font-size="12.5" fill="#5a606c">Pass, but only for spoofer.example</text>
+
+  <!-- The SPF result goes into the DMARC check -->
+  <path class="d-line" d="M555 150V158" fill="none" stroke="#5a606c" stroke-width="1.5"/>
+  <path class="d-head" d="M550 157l5 9 5-9z" fill="#5a606c"/>
+
+  <!-- Row 2: the From header, checked by DMARC -->
+  <rect class="d-box-accent" x="20" y="168" width="310" height="100" rx="6" fill="#fbeedb" stroke="#a84d06"/>
+  <text class="d-label" x="36" y="192" font-size="11" letter-spacing="1" fill="#5a606c">MESSAGE · SEEN BY THE READER</text>
+  <text class="d-text" x="36" y="219" font-size="15" font-weight="600" fill="#17191e">From header</text>
+  <text class="d-sub d-mono" x="36" y="243" font-size="12.5" fill="#5a606c">ceo@example.com</text>
+
+  <path class="d-line" d="M334 218H398" fill="none" stroke="#5a606c" stroke-width="1.5"/>
+  <path class="d-head" d="M397 213l9 5-9 5z" fill="#5a606c"/>
+
+  <rect class="d-box" x="410" y="168" width="290" height="100" rx="6" fill="#faf9f6" stroke="#e3e0d8"/>
+  <text class="d-label" x="426" y="192" font-size="11" letter-spacing="1" fill="#5a606c">DMARC</text>
+  <text class="d-text" x="426" y="219" font-size="15" font-weight="600" fill="#17191e">Checks the From header</text>
+  <text class="d-sub" x="426" y="243" font-size="12.5" fill="#5a606c">Fail: no pass for example.com</text>
+
+  <path class="d-line" d="M555 270V278" fill="none" stroke="#5a606c" stroke-width="1.5"/>
+  <path class="d-head" d="M550 277l5 9 5-9z" fill="#5a606c"/>
+
+  <!-- Outcome -->
+  <text class="d-sub" x="20" y="316" font-size="12.5" fill="#5a606c">The SPF pass does not help the spoofer:</text>
+  <text class="d-sub" x="20" y="336" font-size="12.5" fill="#5a606c">it is not for the domain the reader sees.</text>
+
+  <rect class="d-box-ok" x="410" y="288" width="290" height="64" rx="6" fill="#e3f3ea" stroke="#1f7a4d"/>
+  <text class="d-text" x="426" y="316" font-size="15" font-weight="600" fill="#17191e">Message rejected</text>
+  <text class="d-sub" x="426" y="338" font-size="12.5" fill="#5a606c">example.com publishes p=reject</text>
+</svg>
