@@ -70,10 +70,11 @@ alertmanager:
   category: Observability
   use: Routes alerts to Discord. A dead-man switch reports when alerting itself is down.
   summary: >-
-    Alertmanager receives the alerts from Prometheus, Loki and Falco, groups them, and
-    posts them to Discord channels chosen by type and severity. A dead-man switch covers
-    the alerting path itself: an alert that always fires pings an outside service, and
-    when the pings stop, that service sends a notification over a separate channel.
+    Alertmanager turns the alerts from Prometheus, Loki and Falco into notifications. It
+    groups related alerts into one message, picks a Discord channel by source and
+    severity, and repeats a reminder only when something can have changed. A dead-man
+    switch covers the alerting path itself: when a regular ping to an outside service
+    stops, that service sends a notification over channels of its own.
   url: https://prometheus.io/docs/alerting/latest/alertmanager/
   source: https://github.com/prometheus/alertmanager
   icon: prometheus
