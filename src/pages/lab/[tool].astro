@@ -1,0 +1,276 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ToolMark from '../../components/ToolMark.astro';
+import { typeLabel } from '../../consts';
+import { getToolPages, getTools, toolHref, toolLinks } from '../../lib/lab';
+import { getWriteups } from '../../lib/writeups';
+
+// One page per file in src/content/lab/.
+export async function getStaticPaths() {
+  const tools = await getTools();
+  const pages = await getToolPages();
+  const pageIds = pages.map((p) => p.id);
+  return pages.map((page) => ({
+    params: { tool: page.id },
+    props: { page, tool: tools.find((t) => t.id === page.id)!, tools, pageIds },
+  }));
+}
+
+const { page, tool, tools, pageIds } = Astro.props;
+const { Content } = await render(page);
+const short = page.data.short ?? tool.data.name;
+
+// A connection to another Lab tool takes that tool's name and links to it.
+type Connection = (typeof page.data.inputs)[number];
+const resolve = (connection: Connection) => {
+  const other = tools.find((t) => t.id === connection.tool);
+  return {
+    name: other ? other.data.name : connection.name,
+    href: other ? toolHref(other.id, pageIds) : undefined,
+    what: connection.what,
+  };
+};
+const inputs = page.data.inputs.map(resolve);
+const outputs = page.data.outputs.map(resolve);
+
+const links = toolLinks(tool.data);
+const writeups = (await getWriteups()).filter((w) => w.data.tools.includes(tool.id));
+---
+
+<Base title={tool.data.name} description={page.data.description}>
+  <article class="wrap" data-pagefind-body>
+    <header class="page-head">
+      <p class="label">
+        <a href="/lab/">The Lab</a>
+        <span aria-hidden="true">/</span>
+        <span>{tool.data.category}</span>
+      </p>
+      <h1>{tool.data.name}</h1>
+      <p>{tool.data.use}</p>
+    </header>
+
+    {
+      inputs.length + outputs.length > 0 && (
+        <section class="connects" aria-labelledby="how-it-connects">
+          <h2 id="how-it-connects">How it connects</h2>
+          <div class="flow">
+            {inputs.length > 0 && (
+              <div class="group">
+                <p class="label">Sends to {short}</p>
+                <ul>
+                  {inputs.map((c) => (
+                    <li>
+                      {c.href ? <a href={c.href}>{c.name}</a> : <strong>{c.name}</strong>}
+                      <span class="muted">{c.what}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {inputs.length > 0 && <span class="arrow" aria-hidden="true">→</span>}
+            <div class="hub">
+              <ToolMark id={tool.id} />
+              <strong>{short}</strong>
+            </div>
+            {outputs.length > 0 && <span class="arrow" aria-hidden="true">→</span>}
+            {outputs.length > 0 && (
+              <div class="group">
+                <p class="label">Receives from {short}</p>
+                <ul>
+                  {outputs.map((c) => (
+                    <li>
+                      {c.href ? <a href={c.href}>{c.name}</a> : <strong>{c.name}</strong>}
+                      <span class="muted">{c.what}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+      )
+    }
+
+    <div class="layout">
+      <div class="prose">
+        <Content />
+      </div>
+
+      <aside class="side" data-pagefind-ignore>
+        <div>
+          <p class="label">Links</p>
+          <ul>
+            {links.map((link) => (
+              <li>
+                <a href={link.url} target="_blank" rel="noopener">{link.label}{' '}<span aria-hidden="true">↗</span></a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {
+          writeups.length > 0 && (
+            <div>
+              <p class="label">Writeups</p>
+              <ul>
+                {writeups.map((writeup) => (
+                  <li>
+                    <a href={`/writeups/${writeup.id}/`}>
+                      {typeLabel(writeup.data.type)}: {writeup.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .page-head {
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 2.5rem;
+  }
+
+  .page-head .label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .connects h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  /* What sends to the tool, the tool, what receives from it: left to right on a
+     wide screen, top to bottom on a narrow one. */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .group {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .group ul {
+    display: grid;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0.6rem 0 0;
+    padding: 0;
+  }
+
+  .group li {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.6rem 0.85rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    line-height: 1.4;
+  }
+
+  .group li a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .group li a:hover {
+    text-decoration: underline;
+  }
+
+  .group li .muted {
+    font-size: 0.875rem;
+  }
+
+  .arrow {
+    align-self: center;
+    color: var(--muted);
+    font-size: 1.25rem;
+    line-height: 1;
+    rotate: 90deg;
+  }
+
+  .hub {
+    align-self: center;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.1rem 0.75rem 0.75rem;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+  }
+
+  /* The tile sits on the accent background here, so it takes the page color. */
+  .hub :global(.mark) {
+    background: var(--surface);
+  }
+
+  @media (min-width: 52rem) {
+    /* Both lists start at the top; the tool and the arrows sit at mid-height. */
+    .flow {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .arrow {
+      rotate: none;
+    }
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  /* Each note under a heading stands apart: a line and room above its title. */
+  .prose :global(h3) {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .prose :global(h2 + h3) {
+    margin-top: 1.5rem;
+  }
+
+  @media (min-width: 62rem) {
+    .layout {
+      grid-template-columns: minmax(0, var(--prose)) minmax(0, 1fr);
+    }
+  }
+
+  .side > * + * {
+    margin-top: 2rem;
+  }
+
+  .side ul {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .side li + li {
+    margin-top: 0.4rem;
+  }
+
+  @media (min-width: 62rem) {
+    /* Level with the first heading of the text. */
+    .side {
+      padding-top: 3rem;
+    }
+  }
+</style>

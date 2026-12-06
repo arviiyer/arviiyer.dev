@@ -18,8 +18,10 @@ write Markdown ──> git push ──> GitHub Actions ──> S3 (private) ─�
 | Folder | What it holds |
 |---|---|
 | `src/content/writeups/` | Published writeups: one Markdown file each, or a folder with its images |
-| `src/content/lab.yaml` | The tools listed on the Lab page |
+| `src/content/lab.yaml` | The tools on the Lab page: card text, summary and links |
+| `src/content/lab/` | A page of its own for a tool, one Markdown file each (optional) |
 | `src/assets/fonts/` | Self-hosted fonts |
+| `src/assets/tool-icons/` | The icons of the Lab tools |
 | `src/pages/`, `src/components/`, `src/layouts/` | Page templates and building blocks |
 | `src/consts.ts` | Site name, navigation, writeup types, topics, social links |
 | `src/lib/figures.mjs` | Turns images in writeups into figures; places diagrams inline |
@@ -165,6 +167,51 @@ Before adding one:
   email addresses, usernames, browser tabs and bookmarks. Retake it with example values, or
   cover the detail with a solid box. Blurred text can sometimes be recovered.
 
+## The Lab section
+
+The Lab page shows each tool at three levels of detail:
+
+| Level | Where its content comes from |
+|---|---|
+| Card | `name`, `category` and `use` in `src/content/lab.yaml` |
+| Larger card, which opens from the card | `summary`, `url`, `docs` and `source` in `lab.yaml` |
+| The tool's own page at `/lab/<tool>/` | `src/content/lab/<tool>.md` (optional) |
+
+Links to a project's own pages open in a new tab. Links within this site do not.
+
+### Adding a tool
+
+1. Add an entry to `src/content/lab.yaml`; the comment at the top of that file explains
+   the fields. Say what the tool does and what it talks to, never where it runs: no
+   versions, hostnames, addresses or network layout.
+2. Add its icon as described in `src/assets/tool-icons/README.md`. Without one, the
+   tool shows two letters.
+3. To link a writeup to the tool, list the tool's key under `tools:` in the writeup.
+
+### Adding a tool page
+
+Create `src/content/lab/<tool>.md`, named after the tool's key in `lab.yaml`. The larger
+card then links to the page. Front matter:
+
+```yaml
+---
+description: One or two sentences for search results and link previews.
+short: Loki                 # optional: a short name for labels such as "Sends to Loki"
+inputs:                     # what sends data to the tool
+  - tool: falco             # another tool, by its key in lab.yaml
+    what: Runtime security events
+  - name: Server logs       # or something that is not on the Lab page
+    what: The system log of every server
+outputs:                    # what receives data from the tool
+  - tool: grafana
+    what: Log search and dashboards
+---
+```
+
+The page shows `inputs` and `outputs` as its "How it connects" block. The usual sections
+of the text are "What it does here", "Why <tool>" and "Notes from running it", with one
+`###` heading for each note. The house style for writeups applies here as well.
+
 ## Infrastructure
 
 Everything is in `us-east-1` in a dedicated AWS account. Terraform is run by hand from a laptop
@@ -231,4 +278,5 @@ To report a security problem, see [`security.txt`](public/.well-known/security.t
 | Writeups, their diagrams and screenshots, and the text of the site's pages | [CC BY 4.0](LICENSE-CC-BY-4.0): free to share and adapt, with credit to Arvind Iyer and a link to the original |
 | Commands and configuration shown inside a writeup | Either of the two above, so they can be copied into a project without a credit line |
 | Fonts in `src/assets/fonts/` | SIL Open Font License; the license files are in `src/assets/fonts/licenses/` |
+| Tool icons in `src/assets/tool-icons/` | Logos and trademarks of their projects, not covered by the licenses above; sources and terms are in that folder's `README.md` |
 | The portrait on the About page | Not licensed for reuse, and not kept in this repository |

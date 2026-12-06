@@ -1,11 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolCard from '../../components/ToolCard.astro';
+import ToolSummary from '../../components/ToolSummary.astro';
 import { LAB_CATEGORIES, typeLabel } from '../../consts';
 import { getWriteups } from '../../lib/writeups';
-import { getTools } from '../../lib/lab';
+import { getToolPages, getTools } from '../../lib/lab';
 
 const tools = await getTools();
+// Tools with a page of their own at /lab/<tool>/.
+const pageIds = (await getToolPages()).map((p) => p.id);
+const pageFor = (toolId: string) => (pageIds.includes(toolId) ? `/lab/${toolId}/` : undefined);
 const writeups = await getWriteups();
 
 const groups = LAB_CATEGORIES.map((category) => ({
@@ -27,8 +31,8 @@ const writeupsFor = (toolId: string) =>
       <h1>What the lab runs on</h1>
       <p>
         The lab is a private network operated like a small production environment: segmented,
-        monitored, patched and backed up. These are the tools it is built on. Where a writeup
-        covers a tool, it is linked from the tool's card.
+        monitored, patched and backed up. These are the tools it is built on. Select a tool
+        for a summary of how the lab uses it and for the writeups that cover it.
       </p>
     </header>
 
@@ -41,13 +45,26 @@ const writeupsFor = (toolId: string) =>
           </div>
           <div class="grid">
             {group.tools.map((tool) => (
-              <ToolCard {...tool.data} anchor={tool.id} writeups={writeupsFor(tool.id)} />
+              <ToolCard
+                id={tool.id}
+                name={tool.data.name}
+                category={tool.data.category}
+                use={tool.data.use}
+                href={pageFor(tool.id) ?? tool.data.url}
+                writeups={writeupsFor(tool.id)}
+              />
             ))}
           </div>
         </section>
       ))
     }
   </div>
+
+  {
+    tools.map((tool) => (
+      <ToolSummary {...tool.data} id={tool.id} page={pageFor(tool.id)} writeups={writeupsFor(tool.id)} />
+    ))
+  }
 </Base>
 
 <style>

@@ -2,111 +2,253 @@
 # a writeup lists under `tools:` to be linked from this page.
 # Rule for this file: name the tool and what it does, never where it runs.
 # No versions, hostnames, IP addresses or network layout.
+#
+#   name, category   shown on the tool's card
+#   use              one line: what the tool is for
+#   summary          optional. Two or three sentences on how the lab uses it, shown
+#                    on the larger card that opens from the tool's card
+#   url              the project's website
+#   docs, source     optional. Its documentation and its source code
+#   icon             optional. The key of another tool whose icon this one shares,
+#                    for a tool that is part of a larger project
 
 falco:
   name: Falco
   category: Detection
   use: Runtime threat detection on the lab's servers, with rules tuned to cut noise.
+  summary: >-
+    Falco watches the system calls on the lab's servers and their containers, and
+    raises an event when a process does something suspicious, such as a web
+    application starting a shell. Events go to Loki for history and to Alertmanager
+    for alerts. Known automation is tuned out rule by rule, and a harmless test event
+    from each server proves that the path still works.
   url: https://falco.org/
+  docs: https://falco.org/docs/
+  source: https://github.com/falcosecurity/falco
 
 trivy:
   name: Trivy
   category: Detection
   use: Weekly scans of container images and configuration for vulnerabilities, misconfigurations and secrets.
+  summary: >-
+    Trivy scans the lab's configuration repositories and the container images they
+    deploy, once a week, for known vulnerabilities, misconfigurations and stored
+    secrets. Only findings that are new since the last scan raise an alert, so the
+    same list is not repeated every week. A secret found in a repository alerts at
+    once.
   url: https://trivy.dev/
+  docs: https://trivy.dev/docs/latest/
+  source: https://github.com/aquasecurity/trivy
 
 loki:
   name: Grafana Loki
   category: Detection
   use: Central log store. Log-based detection rules run here and alert on matches.
+  summary: >-
+    Every server, the firewall, the DNS filter and Falco send their logs to Loki, so one
+    query can follow an event across machines. Detection rules run on those logs once a
+    minute, and a match becomes an alert in chat. Logs are kept for 31 days.
   url: https://grafana.com/oss/loki/
+  docs: https://grafana.com/docs/loki/latest/
+  source: https://github.com/grafana/loki
 
 prometheus:
   name: Prometheus
   category: Observability
   use: Metrics and alert rules for hosts and services.
+  summary: >-
+    Prometheus collects metrics from every host and from the services that publish
+    them. Its alert rules cover host capacity, stale backups, failed patch runs and
+    the health of the detection pipeline. Jobs that run on a schedule, such as the
+    weekly vulnerability scan, hand in their results through a Pushgateway.
   url: https://prometheus.io/
+  docs: https://prometheus.io/docs/introduction/overview/
+  source: https://github.com/prometheus/prometheus
 
 alertmanager:
   name: Alertmanager
   category: Observability
   use: Routes alerts to chat. A dead-man switch reports when alerting itself is down.
+  summary: >-
+    Alertmanager receives the alerts from Prometheus, Loki and Falco, groups them, and
+    posts them to chat channels chosen by type and severity. A dead-man switch covers
+    the alerting path itself: an alert that always fires pings an outside service, and
+    when the pings stop, that service sends a notification over a separate channel.
   url: https://prometheus.io/docs/alerting/latest/alertmanager/
+  source: https://github.com/prometheus/alertmanager
+  icon: prometheus
 
 grafana:
   name: Grafana
   category: Observability
   use: Dashboards across metrics and logs.
+  summary: >-
+    Grafana shows the metrics from Prometheus and the logs from Loki side by side. Its
+    dashboards and data sources are loaded from files in a repository, so a rebuilt
+    instance comes back with the same views. Sign-in goes through authentik.
   url: https://grafana.com/oss/grafana/
+  docs: https://grafana.com/docs/grafana/latest/
+  source: https://github.com/grafana/grafana
 
 uptime-kuma:
   name: Uptime Kuma
   category: Observability
   use: Availability checks for each service.
+  summary: >-
+    Uptime Kuma checks whether each host and each web application still answers, and
+    posts to chat when one stops. It complements Prometheus: Prometheus shows how a
+    service is doing, Uptime Kuma shows whether it can be reached at all. Its own page
+    sits behind authentik sign-in.
   url: https://uptimekuma.org/
+  docs: https://github.com/louislam/uptime-kuma/wiki
+  source: https://github.com/louislam/uptime-kuma
 
 opnsense:
   name: OPNsense
   category: Networking
   use: Firewall and router. Segments the network into VLANs and enforces DNS policy.
+  summary: >-
+    OPNsense is the firewall and router. It splits the network into segments, so that
+    work, guest and IoT devices reach the internet but not the servers. It sends their
+    DNS lookups to Pi-hole whatever resolver they ask for, blocks known DNS-over-HTTPS
+    providers, and ships its log to Loki, where rules alert on blocked attempts from
+    the IoT segment.
   url: https://opnsense.org/
+  docs: https://docs.opnsense.org/
+  source: https://github.com/opnsense/core
 
 pihole:
   name: Pi-hole
   category: Networking
   use: DNS filtering for the home and lab networks.
+  summary: >-
+    Pi-hole answers the DNS lookups of every network segment and blocks advertising
+    and tracking domains. For some internal applications it answers with a local
+    address, so the same name works at home and over remote access. The lookups of IoT
+    devices also go to Loki, where a rule alerts when a device asks for a domain
+    outside its known list.
   url: https://pi-hole.net/
+  docs: https://docs.pi-hole.net/
+  source: https://github.com/pi-hole/pi-hole
 
 tailscale:
   name: Tailscale
   category: Networking
   use: Private remote access to internal services, with least-privilege ACLs.
+  summary: >-
+    Tailscale connects the owner's devices and the servers over an encrypted private
+    network, which is how internal applications are reached from outside the home.
+    Servers get least privilege: an access policy allows each one only the few
+    connections it needs, and tests written into the policy fail when a change would
+    allow more.
   url: https://tailscale.com/
+  docs: https://tailscale.com/docs
+  source: https://github.com/tailscale/tailscale
 
 caddy:
   name: Caddy
   category: Networking
   use: Reverse proxy with automatic TLS in front of the internal web applications.
+  summary: >-
+    Caddy is the single entry point for the internal web applications. It obtains and
+    renews their TLS certificates through DNS validation, so no application has to
+    answer from the internet to get one. Each site accepts requests only from the home
+    and remote-access networks, and an application without a login of its own is
+    placed behind authentik.
   url: https://caddyserver.com/
+  docs: https://caddyserver.com/docs/
+  source: https://github.com/caddyserver/caddy
 
 authentik:
   name: authentik
   category: Identity
   use: Single sign-on and access control for internal applications.
+  summary: >-
+    authentik is the identity provider. Applications that support single sign-on, such
+    as Grafana and Forgejo, hand their login to it through OpenID Connect (OIDC).
+    Applications without that support sit behind an authentik proxy that asks for the
+    same login first. One account covers all of them, and access is removed in one
+    place.
   url: https://goauthentik.io/
+  docs: https://docs.goauthentik.io/
+  source: https://github.com/goauthentik/authentik
 
 proxmox:
   name: Proxmox VE
   category: Platform
   use: The virtualization cluster everything else runs on.
+  summary: >-
+    Proxmox VE is the hypervisor. Each group of services runs in its own virtual
+    machine on a small cluster, so a fault or a compromise in one stays out of the
+    others. A machine can be snapshotted before a risky change and moved to another
+    node for maintenance.
   url: https://www.proxmox.com/en/products/proxmox-virtual-environment/overview
+  docs: https://pve.proxmox.com/pve-docs/
+  source: https://git.proxmox.com/?p=pve-manager.git
 
 proxmox-backup:
   name: Proxmox Backup Server
   category: Platform
   use: Deduplicated, scheduled backups of the virtual machines.
+  summary: >-
+    Proxmox Backup Server takes scheduled snapshots of the virtual machines: daily for
+    the ones that hold data, weekly for the rest. Backups are deduplicated, so a new
+    one stores only the blocks that changed. A separate check alerts when a machine's
+    newest backup is too old, or when a machine is in no backup job at all.
   url: https://www.proxmox.com/en/products/proxmox-backup-server/overview
+  docs: https://pbs.proxmox.com/docs/
+  source: https://git.proxmox.com/?p=proxmox-backup.git
+  icon: proxmox
 
 forgejo:
   name: Forgejo
   category: Automation
   use: Self-hosted Git and CI. Changes are tested automatically before they are deployed.
+  summary: >-
+    Forgejo hosts the lab's Git repositories: every service's configuration is kept
+    there, and the servers pull from it. Its built-in CI tests a change before it is
+    applied. For a few services a successful run also deploys the new version, and
+    rolls back or halts when the health check fails. It is also the registry for the
+    container images the lab builds itself.
   url: https://forgejo.org/
+  docs: https://forgejo.org/docs/latest/
+  source: https://codeberg.org/forgejo/forgejo
 
 renovate:
   name: Renovate
   category: Automation
   use: Tracks new versions of container images and proposes the updates.
+  summary: >-
+    Renovate checks every day whether a newer version exists for each container image
+    and dependency the lab pins, and proposes the update in the repository that uses
+    it. Applying an update stays a deliberate step. A separate report compares what
+    Renovate tracks with what is running, and alerts when an image runs that nothing
+    watches for updates.
   url: https://docs.renovatebot.com/
+  source: https://github.com/renovatebot/renovate
 
 ansible:
   name: Ansible
   category: Automation
   use: Installs and configures detection agents and applies patches across hosts.
+  summary: >-
+    Ansible keeps the servers consistent from one control machine. It installs and
+    configures the detection agents (Falco and the log shipper), applies SSH
+    hardening, and runs the weekly package upgrade across the hosts. Each upgrade run
+    reports its result as a metric, so a failed or missed run raises an alert.
   url: https://docs.ansible.com/
+  source: https://github.com/ansible/ansible
 
 terraform:
   name: Terraform
   category: Automation
   use: Infrastructure as code, including the AWS setup that serves this site.
+  summary: >-
+    Terraform describes infrastructure as code, so it can be reviewed and rebuilt. The
+    largest example is this site: its storage bucket, CloudFront distribution, TLS
+    certificate and short-lived deploy role are defined in Terraform, in the site's
+    public repository. In the lab, a Terraform provider can create virtual machines on
+    Proxmox.
   url: https://developer.hashicorp.com/terraform
+  docs: https://developer.hashicorp.com/terraform/docs
+  source: https://github.com/hashicorp/terraform

@@ -74,7 +74,15 @@ const labPreview = tools.slice(0, 6);
         <a href="/lab/">All {tools.length} tools →</a>
       </div>
       <div class="grid">
-        {labPreview.map((tool) => <ToolCard {...tool.data} />)}
+        {labPreview.map((tool) => (
+          <ToolCard
+            id={tool.id}
+            name={tool.data.name}
+            category={tool.data.category}
+            use={tool.data.use}
+            href={`/lab/#${tool.id}`}
+          />
+        ))}
       </div>
     </div>
   </section>

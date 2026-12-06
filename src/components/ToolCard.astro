@@ -1,26 +1,30 @@
 ---
+import ToolMark from './ToolMark.astro';
+
 interface Props {
+  // The tool's key in lab.yaml. Other pages link to the card with it: /lab/#falco
+  id: string;
   name: string;
   category: string;
   use: string;
-  url: string;
-  // Set on the Lab page so writeups can link straight to a tool: /lab/#falco
-  anchor?: string;
+  // Where the card leads. On the Lab page a click opens the tool's larger card
+  // instead, and this is the fallback for when JavaScript is off.
+  href: string;
   // Writeups that cover this tool, each with its type label (Guide, Detection, ...).
   writeups?: { id: string; title: string; type: string }[];
 }
 
-const { name, category, use, url, anchor, writeups = [] } = Astro.props;
-// Two-letter monogram, e.g. "Proxmox VE" -> "PV", "Falco" -> "FA".
-const words = name.split(/\s+/);
-const monogram = (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase();
+const { id, name, category, use, href, writeups = [] } = Astro.props;
 ---
 
-<article class="tool" id={anchor}>
-  <span class="mono" aria-hidden="true">{monogram}</span>
+<article class="tool" id={id}>
+  <ToolMark id={id} />
   <div>
     <p class="label">{category}</p>
-    <h3><a href={url} rel="noopener">{name}</a></h3>
+    <h3>
+      <!-- The link covers the whole card. ToolSummary.astro opens the larger card. -->
+      <a href={href} rel={href.startsWith('/') ? undefined : 'noopener'} data-tool-open={id}>{name}</a>
+    </h3>
     <p class="muted">{use}</p>
     {
       writeups.length > 0 && (
@@ -38,6 +42,7 @@ const monogram = (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2
 
 <style>
   .tool {
+    position: relative;
     display: flex;
     gap: 0.9rem;
     padding: 1rem;
@@ -46,22 +51,9 @@ const monogram = (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2
     border-radius: var(--radius);
   }
 
+  .tool:hover,
   .tool:target {
     border-color: var(--accent);
-  }
-
-  .mono {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: var(--radius);
-    background: var(--accent-soft);
-    color: var(--accent-strong);
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    font-weight: 600;
   }
 
   h3 {
@@ -74,7 +66,15 @@ const monogram = (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2
     text-decoration: none;
   }
 
-  h3 a:hover {
+  /* The name's link covers the whole card. */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+  }
+
+  .tool:hover h3 a {
     color: var(--accent);
   }
 
@@ -83,7 +83,10 @@ const monogram = (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2
     line-height: 1.5;
   }
 
+  /* Above the card-wide link, so the writeup links stay clickable. */
   .writeups {
+    position: relative;
+    z-index: 1;
     list-style: none;
     margin: 0.6rem 0 0;
     padding: 0;

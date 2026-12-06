@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import WriteupRow from '../../components/WriteupRow.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import { SITE, topicLabel, typeLabel } from '../../consts';
+import { getToolPages, toolHref } from '../../lib/lab';
 import { formatDate, getWriteups, isoDate } from '../../lib/writeups';
 
 export async function getStaticPaths() {
@@ -22,6 +23,7 @@ const related = writeups
   .slice(0, 3);
 // Lab tools this writeup covers, with their display names.
 const tools = (await getCollection('lab')).filter((t) => data.tools.includes(t.id));
+const toolPageIds = (await getToolPages()).map((p) => p.id);
 ---
 
 <Base title={data.title} description={data.description} type="article" noindex={writeup.isDraft}>
@@ -90,7 +92,7 @@ const tools = (await getCollection('lab')).filter((t) => data.tools.includes(t.i
               <ul>
                 {tools.map((tool) => (
                   <li>
-                    <a href={`/lab/#${tool.id}`}>{tool.data.name}</a>
+                    <a href={toolHref(tool.id, toolPageIds)}>{tool.data.name}</a>
                   </li>
                 ))}
               </ul>

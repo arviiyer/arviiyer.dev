@@ -1,0 +1,100 @@
+---
+// The square tile that stands for a tool: its icon, or two letters when it has
+// none (src/assets/tool-icons/).
+import { getEntry } from 'astro:content';
+import { toolIcon } from '../lib/icons';
+
+interface Props {
+  // The tool's key in lab.yaml.
+  id: string;
+  size?: 'md' | 'lg';
+}
+
+const { id, size = 'md' } = Astro.props;
+const tool = await getEntry('lab', id);
+if (!tool) throw new Error(`There is no tool "${id}" in src/content/lab.yaml.`);
+
+// A tool can use the icon of the project it belongs to (`icon` in lab.yaml).
+const icon = toolIcon(tool.data.icon ?? id);
+if (tool.data.icon && !icon) {
+  throw new Error(`"${id}" uses the icon of "${tool.data.icon}", which has no file in src/assets/tool-icons/.`);
+}
+
+// Two-letter monogram, e.g. "Proxmox VE" -> "PV", "Falco" -> "FA".
+const words = tool.data.name.split(/\s+/);
+const monogram = (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase();
+const flat = icon?.kind === 'flat' ? icon : undefined;
+---
+
+<span
+  class:list={['mark', size, { 'ink-light': flat?.inkInLight, 'ink-dark': flat?.inkInDark }]}
+  aria-hidden="true"
+>
+  {
+    flat ? (
+      <svg viewBox="0 0 24 24" style={`--brand:${flat.color}`}>
+        <path d={flat.path} />
+      </svg>
+    ) : icon ? (
+      <img src={icon.src} alt="" />
+    ) : (
+      monogram
+    )
+  }
+</span>
+
+<style>
+  .mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .mark.lg {
+    width: 3.75rem;
+    height: 3.75rem;
+    font-size: 1.125rem;
+  }
+
+  svg,
+  img {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  .lg svg,
+  .lg img {
+    width: 2.125rem;
+    height: 2.125rem;
+  }
+
+  svg {
+    fill: var(--brand);
+  }
+
+  img {
+    object-fit: contain;
+  }
+
+  /* A brand color that would disappear on the tile gives way to the text color,
+     in that theme only. */
+  .ink-light svg {
+    fill: light-dark(var(--ink), var(--brand));
+  }
+
+  .ink-dark svg {
+    fill: light-dark(var(--brand), var(--ink));
+  }
+
+  .ink-light.ink-dark svg {
+    fill: var(--ink);
+  }
+</style>
