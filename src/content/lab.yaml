@@ -20,8 +20,8 @@ falco:
     Falco watches the system calls on the lab's servers and their containers, and
     raises an event when a process does something suspicious, such as a web
     application starting a shell. Events go to Loki for history and to Alertmanager
-    for alerts. Known automation is tuned out rule by rule, and a harmless test event
-    from each server proves that the path still works.
+    for alerts. Exceptions for known automation are kept narrow and tested, and a
+    harmless test event from each server proves that the path still works.
   url: https://falco.org/
   docs: https://falco.org/docs/
   source: https://github.com/falcosecurity/falco
