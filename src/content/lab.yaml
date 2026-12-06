@@ -47,7 +47,7 @@ loki:
   summary: >-
     Every server, the firewall, the DNS filter and Falco send their logs to Loki, so one
     query can follow an event across machines. Detection rules run on those logs once a
-    minute, and a match becomes an alert in chat. Logs are kept for 31 days.
+    minute, and a match becomes a notification. Logs are kept for 31 days.
   url: https://grafana.com/oss/loki/
   docs: https://grafana.com/docs/loki/latest/
   source: https://github.com/grafana/loki
@@ -68,10 +68,10 @@ prometheus:
 alertmanager:
   name: Alertmanager
   category: Observability
-  use: Routes alerts to chat. A dead-man switch reports when alerting itself is down.
+  use: Routes alerts to Discord. A dead-man switch reports when alerting itself is down.
   summary: >-
     Alertmanager receives the alerts from Prometheus, Loki and Falco, groups them, and
-    posts them to chat channels chosen by type and severity. A dead-man switch covers
+    posts them to Discord channels chosen by type and severity. A dead-man switch covers
     the alerting path itself: an alert that always fires pings an outside service, and
     when the pings stop, that service sends a notification over a separate channel.
   url: https://prometheus.io/docs/alerting/latest/alertmanager/
@@ -96,7 +96,7 @@ uptime-kuma:
   use: Availability checks for each service.
   summary: >-
     Uptime Kuma checks whether each host and each web application still answers, and
-    posts to chat when one stops. It complements Prometheus: Prometheus shows how a
+    sends a notification when one stops. It complements Prometheus: Prometheus shows how a
     service is doing, Uptime Kuma shows whether it can be reached at all. Its own page
     sits behind authentik sign-in.
   url: https://uptimekuma.org/

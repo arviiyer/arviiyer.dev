@@ -28,7 +28,7 @@ when the machine that wrote them is rebuilt or can no longer be trusted.
 
 Loki also runs the lab's log-based detection rules. A rule is a query in LogQL, Loki's
 query language, that runs once a minute. When the query returns a result, Loki raises an
-alert and hands it to Alertmanager, which posts it to a chat channel. The rule below
+alert and hands it to Alertmanager, which sends a notification. The rule below
 alerts when a player who is not on the allowlist tries to join a game server:
 
 ```yaml

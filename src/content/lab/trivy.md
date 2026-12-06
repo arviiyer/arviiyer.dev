@@ -50,7 +50,7 @@ trivy image --image-src remote --scanners vuln \
 Trivy runs for a while and exits, so Prometheus cannot collect from it the usual way.
 The script hands its numbers to a Pushgateway, a small service that holds the metrics of
 short-lived jobs until Prometheus collects them. Alert rules in Prometheus decide what
-is worth a message in chat, and a Grafana dashboard shows the full list.
+is worth a notification, and a Grafana dashboard shows the full list.
 
 The scan has two limits. It covers what the repositories say should run: a server that
 still runs an older image than its repository names is not what gets scanned. And Docker
@@ -76,7 +76,7 @@ Trivy suits a small lab:
 The cost is that a scanner reports everything it finds, every time. The images of a lab
 carry a long list of known vulnerabilities at any moment, most of them of low severity
 or without a fix. A finding also says only that a version is on the list, not that the
-weakness can be used in this setup. Posted to chat as they are, the findings would soon
+weakness can be used in this setup. Sent as notifications as they are, the findings would soon
 be ignored. Most of the work is therefore not the scan but deciding what deserves an
 alert.
 

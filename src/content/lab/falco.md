@@ -9,7 +9,7 @@ outputs:
   - tool: loki
     what: Every event, forwarded by Falcosidekick and kept as history
   - tool: alertmanager
-    what: Every event, forwarded by Falcosidekick and posted to chat
+    what: Every event, forwarded by Falcosidekick and sent as a notification
   - tool: prometheus
     what: Falco's own health metrics
 ---
@@ -58,7 +58,7 @@ The last of these is a rule written for the lab:
 
 Each event goes to Falcosidekick, a small program that passes Falco events on to other
 systems. It sends every event to Loki, which keeps the history, and to Alertmanager,
-which posts it to chat: critical events with a notification, the rest quietly. Only
+which sends a notification for it: critical events loudly, the rest quietly. Only
 events of warning priority or higher leave Falco, so informational rules add no noise.
 
 The rules are kept in a repository and reach the servers only through Ansible. Every
@@ -251,7 +251,7 @@ unprivileged user, and a rule matches exactly that path:
 ```
 
 In Alertmanager, a route sends this one rule to a receiver that notifies nobody, so the
-test events do not fill the chat channel:
+test events do not flood the notifications:
 
 ```yaml
 # alertmanager.yml
