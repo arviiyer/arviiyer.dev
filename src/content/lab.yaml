@@ -57,10 +57,11 @@ prometheus:
   category: Observability
   use: Metrics and alert rules for hosts and services.
   summary: >-
-    Prometheus collects metrics from every host and from the services that publish
-    them. Its alert rules cover host capacity, stale backups, failed patch runs and
-    the health of the detection pipeline. Jobs that run on a schedule, such as the
-    weekly vulnerability scan, hand in their results through a Pushgateway.
+    Prometheus collects metrics from every machine and from the services that publish
+    them, and evaluates the alert rules: machine capacity, the detection pipeline and
+    alerting itself. Scheduled jobs such as backups, patch runs and the vulnerability
+    scan hand in their results through a Pushgateway, and three rules for each job
+    catch a run that failed, is overdue or has stopped reporting.
   url: https://prometheus.io/
   docs: https://prometheus.io/docs/introduction/overview/
   source: https://github.com/prometheus/prometheus
