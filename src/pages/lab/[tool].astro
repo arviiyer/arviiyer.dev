@@ -216,11 +216,25 @@ const writeups = (await getWriteups()).filter((w) => w.data.tools.includes(tool.
   }
 
   @media (min-width: 52rem) {
-    /* Both lists start at the top; the tool and the arrows sit at mid-height. */
+    /* The longer list sets the height; the shorter list, the tool and the arrows
+       sit at mid-height next to it. */
     .flow {
       flex-direction: row;
-      align-items: flex-start;
+      align-items: center;
       gap: 1rem;
+      /* The height of a list's label plus the gap under it. */
+      --label-block: calc(1.25rem + 0.6rem);
+    }
+
+    .group .label {
+      line-height: 1.25rem;
+    }
+
+    /* A list is centered together with its label. The same space above the tool
+       and the arrows puts them level with the middle of the cards themselves. */
+    .hub,
+    .arrow {
+      margin-top: var(--label-block);
     }
 
     .arrow {
